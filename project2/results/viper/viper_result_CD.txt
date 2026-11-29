@@ -1,0 +1,328 @@
+============================================================
+분석 대상: 에이전트 C seed0
+============================================================
+트리: Tree-5.6666665_best.viper | 노드수: 253 | 깊이: 7
+Set env var 'SCOBI_OBJ_EXTRACTOR' as 'OC_Atari'. Other option is 'Noisy_OC_Atari' which can be set manually
+
+[1] 주요 피처 중요도 (0 초과)
+D(Player1, Ball1).y            : 0.2844
+DV(Ball1).y                    : 0.1707
+DV(Player1).y                  : 0.1654
+DV(Ball1).x                    : 0.1249
+Ball1.x                        : 0.0776
+Ball1.y[t-1]                   : 0.0504
+Ball1.x                        : 0.0453
+Player1.y                      : 0.0265
+Player1.y                      : 0.0187
+Ball1.x[t-1]                   : 0.0161
+D(Player1, Ball1).x            : 0.0110
+Ball1.y                        : 0.0059
+Ball1.y                        : 0.0030
+Player1.y[t-1]                 : 0.0003
+
+[2] 객체별 중요도 합산 및 지름길 여부 판정
+- 사용된 Enemy 관련 피처: 없음
+- Enemy 피처 중요도 합 : 0.0000
+- Ball  피처 중요도 합 : 0.7890
+- Player피처 중요도 합 : 0.5063
+=> 판정: 공/자기 패들 기반
+
+[3] 결정트리 상위 분기 규칙 (Depth 3까지)
+|--- DV(Ball1).y <= 0.33
+|   |--- D(Player1, Ball1).y <= 0.43
+|   |   |--- Ball1.x <= 1.37
+|   |   |   |--- D(Player1, Ball1).y <= 0.07
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).y >  0.07
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- Ball1.x >  1.37
+|   |   |   |--- DV(Ball1).x <= -0.14
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  -0.14
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- D(Player1, Ball1).y >  0.43
+|   |   |--- DV(Player1).y <= 0.05
+|   |   |   |--- Ball1.x <= 1.47
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x >  1.47
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Player1).y >  0.05
+|   |   |   |--- Player1.y <= 0.78
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Player1.y >  0.78
+|   |   |   |   |--- truncated branch of depth 4
+|--- DV(Ball1).y >  0.33
+|   |--- DV(Player1).y <= 0.91
+|   |   |--- DV(Ball1).x <= -0.07
+|   |   |   |--- D(Player1, Ball1).y <= 0.78
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).y >  0.78
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).x >  -0.07
+|   |   |   |--- DV(Ball1).x <= 2.00
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  2.00
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Player1).y >  0.91
+|   |   |--- D(Player1, Ball1).y <= 0.46
+|   |   |   |--- Ball1.x <= 1.03
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x >  1.03
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- D(Player1, Ball1).y >  0.46
+|   |   |   |--- Ball1.y[t-1] <= 0.75
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.y[t-1] >  0.75
+|   |   |   |   |--- truncated branch of depth 4
+
+============================================================
+분석 대상: 에이전트 D seed16
+============================================================
+트리: Tree-13.0_best.viper | 노드수: 243 | 깊이: 7
+
+[1] 주요 피처 중요도 (0 초과)
+D(Player1, Ball1).y            : 0.2744
+DV(Ball1).y                    : 0.2388
+Player1.y                      : 0.1518
+DV(Ball1).x                    : 0.1172
+DV(Player1).y                  : 0.0723
+D(Player1, Ball1).x            : 0.0469
+Ball1.x                        : 0.0322
+Ball1.y[t-1]                   : 0.0194
+Player1.y[t-1]                 : 0.0132
+Ball1.x[t-1]                   : 0.0117
+Player1.y                      : 0.0116
+Ball1.x                        : 0.0102
+Ball1.y                        : 0.0002
+
+[2] 객체별 중요도 합산 및 지름길 여부 판정
+- 사용된 Enemy 관련 피처: 없음
+- Enemy 피처 중요도 합 : 0.0000
+- Ball  피처 중요도 합 : 0.7510
+- Player피처 중요도 합 : 0.5703
+=> 판정: 공/자기 패들 기반
+
+[3] 결정트리 상위 분기 규칙 (Depth 3까지)
+|--- D(Player1, Ball1).y <= 0.71
+|   |--- DV(Ball1).x <= -0.20
+|   |   |--- Player1.y <= 0.10
+|   |   |   |--- DV(Ball1).y <= -0.58
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).y >  -0.58
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- Player1.y >  0.10
+|   |   |   |--- D(Player1, Ball1).y <= 0.29
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).y >  0.29
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Ball1).x >  -0.20
+|   |   |--- DV(Ball1).y <= 3.06
+|   |   |   |--- Ball1.x[t-1] <= 1.78
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x[t-1] >  1.78
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  3.06
+|   |   |   |--- Ball1.y[t-1] <= 1.03
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.y[t-1] >  1.03
+|   |   |   |   |--- truncated branch of depth 4
+|--- D(Player1, Ball1).y >  0.71
+|   |--- DV(Ball1).y <= 0.33
+|   |   |--- Player1.y <= 0.39
+|   |   |   |--- DV(Player1).y <= -0.72
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Player1).y >  -0.72
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- Player1.y >  0.39
+|   |   |   |--- DV(Ball1).x <= -0.07
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  -0.07
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Ball1).y >  0.33
+|   |   |--- DV(Player1).y <= 0.06
+|   |   |   |--- Player1.y[t-1] <= 0.51
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Player1.y[t-1] >  0.51
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Player1).y >  0.06
+|   |   |   |--- Ball1.y[t-1] <= 0.67
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.y[t-1] >  0.67
+|   |   |   |   |--- truncated branch of depth 4
+
+============================================================
+분석 대상: 에이전트 C seed16
+============================================================
+트리: Tree-16.857143_best.viper | 노드수: 255 | 깊이: 7
+
+[1] 주요 피처 중요도 (0 초과)
+DV(Ball1).y                    : 0.2839
+D(Player1, Ball1).y            : 0.2039
+DV(Ball1).x                    : 0.1092
+DV(Player1).y                  : 0.0916
+D(Player1, Ball1).x            : 0.0842
+Player1.y[t-1]                 : 0.0761
+Player1.y                      : 0.0561
+Ball1.y[t-1]                   : 0.0369
+Ball1.x[t-1]                   : 0.0356
+Ball1.x                        : 0.0115
+Ball1.x                        : 0.0046
+Ball1.y                        : 0.0046
+Ball1.y                        : 0.0015
+Player1.y                      : 0.0003
+
+[2] 객체별 중요도 합산 및 지름길 여부 판정
+- 사용된 Enemy 관련 피처: 없음
+- Enemy 피처 중요도 합 : 0.0000
+- Ball  피처 중요도 합 : 0.7759
+- Player피처 중요도 합 : 0.5122
+=> 판정: 공/자기 패들 기반
+
+[3] 결정트리 상위 분기 규칙 (Depth 3까지)
+|--- D(Player1, Ball1).y <= 0.35
+|   |--- DV(Ball1).y <= -0.90
+|   |   |--- DV(Player1).y <= -1.21
+|   |   |   |--- D(Player1, Ball1).x <= 0.51
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).x >  0.51
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Player1).y >  -1.21
+|   |   |   |--- D(Player1, Ball1).y <= -0.26
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).y >  -0.26
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Ball1).y >  -0.90
+|   |   |--- D(Player1, Ball1).x <= 0.07
+|   |   |   |--- DV(Ball1).x <= -0.35
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  -0.35
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- D(Player1, Ball1).x >  0.07
+|   |   |   |--- Player1.y[t-1] <= 1.25
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Player1.y[t-1] >  1.25
+|   |   |   |   |--- truncated branch of depth 4
+|--- D(Player1, Ball1).y >  0.35
+|   |--- DV(Ball1).x <= -0.18
+|   |   |--- DV(Ball1).y <= 0.91
+|   |   |   |--- Player1.y <= 0.75
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Player1.y >  0.75
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  0.91
+|   |   |   |--- DV(Player1).y <= 1.85
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Player1).y >  1.85
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Ball1).x >  -0.18
+|   |   |--- Ball1.x[t-1] <= 0.95
+|   |   |   |--- Ball1.x[t-1] <= 0.49
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x[t-1] >  0.49
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- Ball1.x[t-1] >  0.95
+|   |   |   |--- DV(Ball1).y <= 0.49
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).y >  0.49
+|   |   |   |   |--- truncated branch of depth 4
+
+============================================================
+분석 대상: 에이전트 D seed32
+============================================================
+트리: Tree-17.90909_best.viper | 노드수: 249 | 깊이: 7
+
+[1] 주요 피처 중요도 (0 초과)
+Player1.y[t-1]                 : 0.3179
+DV(Ball1).y                    : 0.1934
+D(Player1, Ball1).y            : 0.1787
+Player1.y                      : 0.0762
+DV(Player1).y                  : 0.0689
+DV(Ball1).x                    : 0.0672
+Ball1.x[t-1]                   : 0.0288
+D(Player1, Ball1).x            : 0.0283
+Ball1.y                        : 0.0166
+Ball1.y                        : 0.0105
+Ball1.x                        : 0.0060
+Player1.y                      : 0.0035
+Ball1.y[t-1]                   : 0.0024
+Ball1.x                        : 0.0016
+
+[2] 객체별 중요도 합산 및 지름길 여부 판정
+- 사용된 Enemy 관련 피처: 없음
+- Enemy 피처 중요도 합 : 0.0000
+- Ball  피처 중요도 합 : 0.5336
+- Player피처 중요도 합 : 0.6735
+=> 판정: 공/자기 패들 기반
+
+[3] 결정트리 상위 분기 규칙 (Depth 3까지)
+|--- Player1.y[t-1] <= 1.75
+|   |--- D(Player1, Ball1).y <= -0.11
+|   |   |--- DV(Ball1).y <= -0.60
+|   |   |   |--- Ball1.x <= 0.95
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x >  0.95
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  -0.60
+|   |   |   |--- DV(Player1).y <= -0.68
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Player1).y >  -0.68
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- D(Player1, Ball1).y >  -0.11
+|   |   |--- DV(Ball1).y <= -0.46
+|   |   |   |--- DV(Ball1).x <= -0.06
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  -0.06
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  -0.46
+|   |   |   |--- Player1.y <= 0.37
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Player1.y >  0.37
+|   |   |   |   |--- truncated branch of depth 4
+|--- Player1.y[t-1] >  1.75
+|   |--- DV(Ball1).y <= 0.07
+|   |   |--- DV(Ball1).y <= -0.80
+|   |   |   |--- Ball1.x[t-1] <= 1.37
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.x[t-1] >  1.37
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  -0.80
+|   |   |   |--- Ball1.y <= 1.28
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- Ball1.y >  1.28
+|   |   |   |   |--- truncated branch of depth 4
+|   |--- DV(Ball1).y >  0.07
+|   |   |--- DV(Ball1).y <= 0.61
+|   |   |   |--- D(Player1, Ball1).y <= -0.18
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- D(Player1, Ball1).y >  -0.18
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |--- DV(Ball1).y >  0.61
+|   |   |   |--- DV(Ball1).x <= 0.53
+|   |   |   |   |--- truncated branch of depth 4
+|   |   |   |--- DV(Ball1).x >  0.53
+|   |   |   |   |--- truncated branch of depth 4
+
+
+============================================================================
+ [TODO 3 요약] LazyEnemy 점수 유지군(C0, D16) vs. 하락군(C16, D32) 트리 비교
+============================================================================
+구분         에이전트            노드수   깊이    Ball합   Player합  루트 분기(Depth 0)
+----------------------------------------------------------------------------
+점수 유지      C seed0         253    7   0.7890    0.5063  DV(Ball1).y <= 0.33
+점수 유지      D seed16        243    7   0.7510    0.5703  D(Player1, Ball1).y <= 0.71
+점수 하락      C seed16        255    7   0.7759    0.5122  D(Player1, Ball1).y <= 0.35
+점수 하락      D seed32        249    7   0.5336    0.6735  Player1.y[t-1] <= 1.75
+
+[에이전트별 상위 3개 핵심 피처]
+● 점수 유지 (C0, D16)
+  - C seed0   : D(Player1, Ball1).y(0.284), DV(Ball1).y(0.171), DV(Player1).y(0.165)
+  - D seed16  : D(Player1, Ball1).y(0.274), DV(Ball1).y(0.239), Player1.y(0.152)
+● 점수 하락 (C16, D32)
+  - C seed16  : DV(Ball1).y(0.284), D(Player1, Ball1).y(0.204), DV(Ball1).x(0.109)
+  - D seed32  : Player1.y[t-1](0.318), DV(Ball1).y(0.193), D(Player1, Ball1).y(0.179)
+
+[두 묶음의 구조·의존도 차이 요약]
+1) 객체 중요도 평균 — 유지군(Ball 0.7700 / Player 0.5383) vs 하락군(Ball 0.6547 / Player 0.5928)
+2) 평균 트리 크기   — 유지군 248.0 nodes vs 하락군 252.0 nodes
+3) 유지군 공통 상위 피처(Top-3 교집합): ['D(Player1, Ball1).y', 'DV(Ball1).y']
+4) 하락군 공통 상위 피처(Top-3 교집합): ['D(Player1, Ball1).y', 'DV(Ball1).y']

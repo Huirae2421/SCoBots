@@ -12,6 +12,8 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 
 논문의 교정법은 단순합니다 — **적 객체를 아예 제거**하면 에이전트는 공을 추적할 수밖에 없습니다. 본 프로젝트는 **적을 포함한 에이전트(A)** 와 **적을 제거한 에이전트(B)** 를 각각 학습해, 지름길의 존재·원인·교정 효과를 **점수 / 결정트리 / 상관분석 / 개입실험**으로 검증합니다.
 
+확장으로, 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
+
 외부 LLM·GPU 없이 **CPU만으로 로컬(WSL2)에서 독립 실행**됩니다.
 
 ---
@@ -24,6 +26,8 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 - **결정트리 해석(VIPER)**: 학습된 정책을 결정트리로 증류해, **트리가 적 위치로 분기**하는지 확인
 - **상관 분석**: 적 패들 ↔ 공의 수직위치 상관계수를 재현
 - **학습 시각화**: 3시드 학습곡선·비교표를 그래프로 출력
+- **LazyEnemy 평가 (확장)**: 학습에 없던 상대(HackAtari LazyEnemy)에서 A·B 점수 측정, B가 떨어지는 원인 분석
+- **고치기 시도 (확장)**: 학습 상대를 섞은 에이전트 C·D·D2 학습과 판정, 모델 고르는 방식 비교 → [결과 문서](project2/EXTENSION_RESULTS.md)
 
 ---
 
@@ -51,14 +55,25 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 ├── scobi/  utils/             # 원본 SCoBots 코드
 │   ├── scobi/core.py          # [수정] 환경변수로 객체 제외(적 제거용)
 │   ├── utils/viper.py         # [수정] CUDA → CPU 폴백
-│   └── viper_extract.py       # [수정] device=cpu
+│   └── viper_extract.py       # [수정] device=cpu, C·D 폴더 이름 인식
 ├── eval.py  train.py  ...     # 원본 (평가·학습)
-├── resources/checkpoints/     # 학습된 에이전트 (A / B, seed 0·16·32)
+├── resources/checkpoints/     # 학습된 에이전트 (A / B / C / D, seed 0·16·32)
+├── resources/viper_extracts/  # C·D VIPER 트리 (best 4개)
 └── project2/                  # 본 프로젝트 구현 코드
+    ├── EXTENSION_RESULTS.md   # 확장 결과 문서
     ├── train_long.py          # 학습 스크립트 (train.py + 옵션 추가)
-    ├── correlation.py         # 적↔공 상관계수
-    ├── plot_curves.py         # A·B 학습곡선
-    └── viper_interpret.py     # 결정트리 분기 피처 분석
+    ├── correlation.py         # 적↔공 상관계수 (base / LazyEnemy)
+    ├── plot_curves.py         # 학습곡선 (A·B, A·B·C·D)
+    ├── viper_interpret.py     # 결정트리 분기 피처 분석 (A·B, C·D)
+    ├── hackatari_eval*.py     # LazyEnemy 평가
+    ├── hackatari_diag_ckpt*.py  # 확장 진단 평가와 판정
+    ├── train_c.py  train_d.py  train_d2.py  run_*.sh  # 확장 에이전트 학습·평가
+    ├── select_ckpt.py  select_habit.py               # 모델 고르는 방식 비교
+    └── results/               # 결과물 (분석 종류별)
+        ├── curves/            # 학습곡선 그림·출력
+        ├── correlation/       # 상관계수 그림·출력
+        ├── viper/             # VIPER 분석 출력 (A·B, C·D)
+        └── hackatari/         # LazyEnemy 평가, 확장 원자료(diag_ckpt/)
 ```
 
 > 원본 파일 3곳을 수정했으며(위 `[수정]`), 나머지 새 파일은 모두 `project2/`에 모았습니다.
@@ -86,13 +101,14 @@ PYTHONPATH=. python project2/viper_interpret.py    # 결정트리 해석
 - 요구 환경: Windows + WSL2(Ubuntu), Python 3.8
 - stable-baselines3는 autorom 버전 문제로 `requirements.txt`에 없어서 위처럼 함께 설치합니다 (원본 README 안내). 설치 후 `gymnasium 0.28.1 · ale-py 0.8.1 · stable-baselines3 2.0.0 · ocatari 2.0.0` 이면 정상입니다.
 - 학습된 모델(체크포인트)은 `resources/checkpoints/` 아래에 있어야 합니다.
+- 위 3개를 다시 실행하면 그림은 `project2/` 바로 아래에 생기고, 분석 결과는 화면에 출력됩니다. 커밋된 결과물은 `project2/results/`에 분석 종류별로 정리해 두었습니다.
 
 ---
 
 ## 팀 구성
 
-| 역할 | 이름 | 학번 |
-|---|---|---|
-| 팀장 | 김희래 | 20211873 |
-| 팀원 | 이호민 | 20222040 |
-| 팀원 | 전도현 | 20231993 |
+| 역할 | 이름 | 학번 | 담당 |
+|---|---|---|---|
+| 팀장 | 김희래 | 20211873 | A·B 에이전트 재현 학습, LazyEnemy 평가·개입 실험, 확장(C·D·D2 학습과 원인 분석) |
+| 팀원 | 이호민 | 20222040 | VIPER 결정트리 분석 (`viper_interpret.py`, A·B 비교와 C·D 비교) |
+| 팀원 | 전도현 | 20231993 | 적-공 상관계수·학습곡선 분석 (`correlation.py`, `plot_curves.py`, A·B와 C·D) |

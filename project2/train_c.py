@@ -8,7 +8,7 @@ C = B(18차원 table4 focus, 적 제거, -r env, PPO·20M·시드 동일) 에서
       LazyOld  : 수정 전 lazy_enemy (HackAtari @688e27c, 적이 한 박자 늦게 따라감)
   - 평가 환경(EvalCallback, best_model 선택용)은 B와 똑같이 base만 → 평가용 상대가 모델 선택에 새지 않음
   - 평가에만 쓰는 상대(학습에 절대 안 씀): 현재 Lazy(@8ca2bdf, 적이 멈춤), LazyNoBallX
-  - 엄격안 (팀장 결정 2026-11-19)
+  - 엄격안 (결정 2026-11-19)
 
 학습 루프는 B를 학습한 project2/train_long.py 를 그대로 쓰고, 아래 3가지만 바꿔 끼운다(원본 파일 수정 없음).
   1) scobi Environment 생성 시 시드를 기억 → 환경별 난수 (재현 가능, 환경끼리 독립)

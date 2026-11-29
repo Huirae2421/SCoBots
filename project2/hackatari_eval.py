@@ -14,7 +14,7 @@ scobi의 OCAtari 환경 생성을 HackAtari로 바꿔끼워 수정 게임을 적
   (README의 새 설치 조합인 ale-py 0.8.1 에서는 아직 실행 확인 안 함)
 
 실행: cd ~/scobots && PYTHONPATH=. python project2/hackatari_eval.py [--episodes N] [--quick]
-결과: project2/results/hackatari_eval.md
+결과: project2/results/hackatari/hackatari_eval.md
 """
 import os
 import argparse

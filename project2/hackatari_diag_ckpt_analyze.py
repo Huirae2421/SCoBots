@@ -2,7 +2,7 @@
 hackatari_diag_ckpt_analyze.py — hackatari_diag_ckpt.py 결과 요약 (E1/E2)
 
   PYTHONPATH=. python project2/hackatari_diag_ckpt_analyze.py
-출력: 화면 + project2/results/diag_ckpt/summary.md
+출력: 화면 + project2/results/hackatari/diag_ckpt/summary.md
 
 E2 분해: Lazy 의 내 받아치기 성공률 하락을
   (a) 공 종류(|dx|,|dy|) 구성이 바뀐 몫  (b) 같은 종류 공에서 성공률이 떨어진 몫  으로 나눈다.
@@ -13,7 +13,7 @@ import json
 from collections import defaultdict
 import numpy as np
 
-D = "project2/results/diag_ckpt"
+D = "project2/results/hackatari/diag_ckpt"
 lines = []
 
 
@@ -162,11 +162,11 @@ e2 = load("e2")
 if e2:
     cond_tables(e2, "\n## E2 — 최종(best) 모델, 적 조건별 (20판)")
 
-# ---------- E3: C 판정 (학습 전 고정한 기준, 팀장 결정 2026-11-19) ----------
+# ---------- E3: C 판정 (학습 전 고정한 기준, 결정 2026-11-19) ----------
 # 평가에만 쓰는 상대(학습에 안 씀): Lazy(현재), LazyNoBallX
 CRIT_LAZY_MEAN = 13.0     # 평가용 Lazy 3시드 평균 ≥ 13  (B 8.32)
-CRIT_KEEP = 17.0          # base 각 시드 ≥ 17 (팀장 확정 2026-11-19, 결과 보기 전 고정)
-CRIT_LAZY = {"D": 15.0, "D2": 15.0}   # D·D2 최종: 평가용 Lazy 3시드 평균 ≥ 15 (팀장 결정 2026-11-20/21, C 결과 본 뒤 설계라 더 엄격)
+CRIT_KEEP = 17.0          # base 각 시드 ≥ 17 (확정 2026-11-19, 결과 보기 전 고정)
+CRIT_LAZY = {"D": 15.0, "D2": 15.0}   # D·D2 최종: 평가용 Lazy 3시드 평균 ≥ 15 (결정 2026-11-20/21, C 결과 본 뒤 설계라 더 엄격)
 D_GATE_BASE, D_GATE_LAZY = 17.0, 13.0   # D seed32 진행 조건 (seed0·16 각각)
 e3 = load("e3")
 if e3:
@@ -187,7 +187,7 @@ if e3:
             lazy = [np.mean(by[(agent, s)]["Lazy"]["scores"]) for s in seeds]
             base = [np.mean(by[(agent, s)]["base"]["scores"]) for s in seeds]
             if agent in ("D", "D2") and len(seeds) < 3:
-                # D 중간 판정 (팀장 결정 2026-11-20): seed0·16 각각 base ≥ 17, 평가용 Lazy ≥ 13 → seed32 진행
+                # D 중간 판정 (결정 2026-11-20): seed0·16 각각 base ≥ 17, 평가용 Lazy ≥ 13 → seed32 진행
                 g = [(s, b_, z_, b_ >= D_GATE_BASE and z_ >= D_GATE_LAZY) for s, b_, z_ in zip(seeds, base, lazy)]
                 for s, b_, z_, ok in g:
                     out("- seed%d: base %.2f (≥%.0f), Lazy %.2f (≥%.0f) → %s" % (s, b_, D_GATE_BASE, z_, D_GATE_LAZY, "충족" if ok else "미충족"))
