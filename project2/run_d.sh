@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 에이전트 D 학습 + 평가 (팀장 결정 2026-11-20)
+# 에이전트 D 학습 + 평가 (결정 2026-11-20)
 #   1단계: seed 0, 16 학습 → 끝나면 바로 평가(e3, 20판, 평가 시드 84) + 판정 출력
 #   2단계(직접 결정 후): bash project2/run_d.sh 32
 # 시드당 약 2.6~2.8시간(C 기준). 주의: 실행 중 Claude 앱을 닫으면 WSL이 꺼져 학습이 죽음 (최소화는 괜찮음)
@@ -28,7 +28,7 @@ done
 
 echo ">>> D 평가 시작: $(date "+%F %T")" | tee -a "$SUM"
 for s in "${SEEDS[@]}"; do
-  if [ -e "project2/results/diag_ckpt/e3_D_seed${s}.jsonl" ]; then
+  if [ -e "project2/results/hackatari/diag_ckpt/e3_D_seed${s}.jsonl" ]; then
     echo ">>> seed$s 평가 건너뜀: 이미 있음" | tee -a "$SUM"; continue
   fi
   PYTHONPATH=. "$PY" -u -W ignore project2/hackatari_diag_ckpt.py --agent D --seed "$s" --ckpts best \

@@ -1,5 +1,5 @@
 """
-select_ckpt.py — 확장 E10: 모델 선택 방식을 바꾼 추가 실험 (팀장 결정 2026-11-21)
+select_ckpt.py — 확장 E10: 모델 선택 방식을 바꾼 추가 실험 (결정 2026-11-21)
 
 배경: 지금까지 best_model 은 학습 중 base 평가(8판)로만 골랐다 → base 전용 득점법을 많이 쓰는 모델이 뽑히기 쉬움.
 방법 (결과 보기 전에 고정):
@@ -20,7 +20,7 @@ import json
 import glob
 import numpy as np
 
-D = "project2/results/diag_ckpt"
+D = "project2/results/hackatari/diag_ckpt"
 RUNS = [("D", 0), ("D", 16), ("D", 32), ("D2", 0), ("D2", 16), ("D2", 32)]   # D 32는 2026-11-21 추가 (같은 방법)
 CRIT_LAZY, CRIT_BASE = 15.0, 17.0
 

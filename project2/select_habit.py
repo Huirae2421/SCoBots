@@ -1,5 +1,5 @@
 """
-select_habit.py — 확장 E11: '습관 진단'으로 체크포인트 고르기 (탐색적 추가 분석, 팀장 결정 2026-11-21)
+select_habit.py — 확장 E11: '습관 진단'으로 체크포인트 고르기 (탐색적 추가 분석, 결정 2026-11-21)
 
 E10까지 결과를 본 뒤 만든 세 번째 고르는 방식이므로 보고서에는 '탐색적 추가 분석'으로 싣는다. 기존 판정은 그대로.
 규칙 (최종 평가 전에 고정):
@@ -19,7 +19,7 @@ import json
 import glob
 import numpy as np
 
-D = "project2/results/diag_ckpt"
+D = "project2/results/hackatari/diag_ckpt"
 RUNS = [("D", 0), ("D", 16), ("D", 32), ("D2", 0), ("D2", 16), ("D2", 32)]
 HABIT_MAX = 0.10
 CRIT_LAZY, CRIT_BASE = 15.0, 17.0

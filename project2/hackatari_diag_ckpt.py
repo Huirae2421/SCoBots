@@ -20,7 +20,7 @@ RAM (OCAtari ram/pong.py): 공 x=49, 공 y=54, 적 y=50, 내 패들 y=51. 공 x 
 실행 (저장소 루트, 시드별로 따로 띄워 병렬 가능):
   PYTHONPATH=. python project2/hackatari_diag_ckpt.py --seed 16 --ckpts 1 2 3 4 5 6 8 10 15 20 best --conds base Lazy --episodes 10 --tag e1
   PYTHONPATH=. python project2/hackatari_diag_ckpt.py --seed 16 --ckpts best --conds base Lazy LazyNoBallX LazyOld Perturb --episodes 20 --tag e2
-결과: project2/results/diag_ckpt/<tag>_<agent>_seed<s>.jsonl (한 줄 = 체크포인트×조건)
+결과: project2/results/hackatari/diag_ckpt/<tag>_<agent>_seed<s>.jsonl (한 줄 = 체크포인트×조건)
 """
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -306,7 +306,7 @@ def main():
     global EVAL_SEED
     EVAL_SEED = args.eval_seed
 
-    outdir = "project2/results/diag_ckpt"
+    outdir = "project2/results/hackatari/diag_ckpt"
     os.makedirs(outdir, exist_ok=True)
     out = f"{outdir}/{args.tag}_{args.agent}_seed{args.seed}.jsonl"
     print(f"=== diag {args.agent} seed{args.seed} ckpts={args.ckpts} conds={args.conds} ep={args.episodes} → {out}", flush=True)

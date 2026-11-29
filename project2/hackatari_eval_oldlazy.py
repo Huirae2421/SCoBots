@@ -20,7 +20,7 @@ step_modifs에 1번만 등록한다(수정 전엔 step_modifs에만 등록, 현�
   PYTHONPATH=. python project2/hackatari_eval_oldlazy.py --quick              # A seed0 5판
   PYTHONPATH=. python project2/hackatari_eval_oldlazy.py --episodes 20        # A/B × 3시드, LazyEnemyOld
   PYTHONPATH=. python project2/hackatari_eval_oldlazy.py --episodes 20 --conds base LazyEnemy LazyEnemyOld
-결과: project2/results/hackatari_eval_oldlazy.md
+결과: project2/results/hackatari/hackatari_eval_oldlazy.md
 """
 import os
 import argparse
@@ -153,7 +153,7 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=SEEDS)
     ap.add_argument("--quick", action="store_true", help="A seed0 5판")
     ap.add_argument("--mechanism", action="store_true", help="적 움직임만 확인하고 종료")
-    ap.add_argument("--out", default="project2/results/hackatari_eval_oldlazy.md")
+    ap.add_argument("--out", default="project2/results/hackatari/hackatari_eval_oldlazy.md")
     args = ap.parse_args()
 
     if args.mechanism:
