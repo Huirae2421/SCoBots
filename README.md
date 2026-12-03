@@ -124,7 +124,15 @@ pip install --no-deps "git+https://github.com/k4ntz/HackAtari.git@8ca2bdf1cd3a9e
 
 ### 2. 데이터
 
-따로 받을 데이터셋은 없고, 학습된 모델이 저장소(`resources/checkpoints/`)에 들어 있어 학습 없이 바로 평가와 분석을 재현할 수 있습니다.
+따로 받을 데이터셋은 없습니다. 게임 화면은 실행할 때 ALE(Atari Pong)가 직접 만들고, OCAtari가 그 화면에서 공 · 내 패들 · 적의 위치를 뽑아 학습에 씁니다.
+
+학습된 모델도 저장소에 들어 있어서, 학습 없이 바로 평가와 분석을 재현할 수 있습니다.
+
+| 폴더 | 내용 |
+|---|---|
+| `resources/checkpoints/` | A · B · C · D 에이전트, 시드 0 · 16 · 32 (폴더마다 `best_model.zip` + `best_vecnormalize.pkl`) |
+| `resources/viper_extracts/` | C · D 에이전트에서 뽑은 결정트리 |
+| `project2/results/` | 이미 실행해 둔 분석 결과 (그림 · 표 · 원자료) |
 
 ### 3. 명령어
 
