@@ -18,6 +18,18 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 
 ---
 
+## 선정 논문과 원본 저장소
+
+| 구분 | 내용 |
+|---|---|
+| 주제 | 강화학습 · 설명 가능한 강화학습(XRL) · 지름길 학습 |
+| 서베이 논문 | S. Milani, N. Topin, M. Veloso, F. Fang, "Explainable Reinforcement Learning: A Survey and Comparative Review," *ACM Computing Surveys*, 2024 ([arXiv:2202.08434](https://arxiv.org/abs/2202.08434)) |
+| 구현체 논문 | Q. Delfosse et al., "Interpretable Concept Bottlenecks to Align Reinforcement Learning Agents," *NeurIPS*, 2024 ([arXiv:2401.05821](https://arxiv.org/abs/2401.05821)) |
+| 원본 저장소 | [k4ntz/SCoBots](https://github.com/k4ntz/SCoBots) (MIT License) — 이 저장소는 그 포크입니다 |
+| 함께 쓴 도구 | [OCAtari](https://github.com/k4ntz/OC_Atari) (객체 추출), [HackAtari](https://github.com/k4ntz/HackAtari) (게임 변형: NoEnemy · LazyEnemy) |
+
+---
+
 ## 주요 내용
 
 - **에이전트 2종 × 3시드 학습**: A(적 포함) / B(적 제거)를 각각 seed 0·16·32로 20M 스텝 학습 (PPO)
@@ -80,28 +92,108 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 
 ---
 
-## 설치 및 실행
+## 실행 방법
+
+### 1. 환경
+
+| 항목 | 내용 |
+|---|---|
+| OS | Windows + WSL2 (Ubuntu) — 다른 Linux도 가능 |
+| Python | 3.8 (conda) |
+| 주요 패키지 | gymnasium 0.28.1 · stable-baselines3 2.0.0 · ocatari 2.0.0 · torch (CPU) |
+| ale-py | 0.8.1 (설치 기본값) — 모델 학습과 HackAtari 평가는 **0.10.1**에서 검증 |
+| GPU | 필요 없음 (CPU만 사용) |
 
 ```bash
-# 1. 저장소 클론
-git clone https://github.com/<본인>/SCoBots.git
+# 저장소 클론
+git clone https://github.com/Huirae2421/SCoBots.git
 cd SCoBots
 
-# 2. 환경 구성 (WSL2 + conda, Python 3.8)
+# 환경 구성
 conda create -n scobots python=3.8 -y
 conda activate scobots
 pip install -r requirements.txt "stable-baselines3[extras]==2.0.0"
 
-# 3. 분석 실행 (저장소 루트에서, import 때문에 PYTHONPATH 지정)
-PYTHONPATH=. python project2/correlation.py       # 상관계수
-PYTHONPATH=. python project2/plot_curves.py        # 학습곡선
-PYTHONPATH=. python project2/viper_interpret.py    # 결정트리 해석
+# HackAtari (NoEnemy · LazyEnemy 평가용). pip 릴리스에는 hidden_enemy가 없어 커밋을 고정해 설치
+pip install --no-deps "git+https://github.com/k4ntz/HackAtari.git@8ca2bdf1cd3a9ef34834d9c77943380bcf3a7945"
 ```
 
-- 요구 환경: Windows + WSL2(Ubuntu), Python 3.8
-- stable-baselines3는 autorom 버전 문제로 `requirements.txt`에 없어서 위처럼 함께 설치합니다 (원본 README 안내). 설치 후 `gymnasium 0.28.1 · ale-py 0.8.1 · stable-baselines3 2.0.0 · ocatari 2.0.0` 이면 정상입니다.
-- 학습된 모델(체크포인트)은 `resources/checkpoints/` 아래에 있어야 합니다.
-- 위 3개를 다시 실행하면 그림은 `project2/` 바로 아래에 생기고, 분석 결과는 화면에 출력됩니다. 커밋된 결과물은 `project2/results/`에 분석 종류별로 정리해 두었습니다.
+- stable-baselines3는 autorom 버전 문제로 `requirements.txt`에 없어서 위처럼 함께 설치합니다 (원본 README 안내).
+
+### 2. 데이터
+
+- 따로 받을 데이터셋은 없습니다. 게임 화면은 ALE(Atari Pong)에서 실행 중에 만들어지고, OCAtari가 객체 위치를 뽑습니다.
+- **학습된 모델은 저장소에 포함**되어 있습니다: `resources/checkpoints/` (A · B · C · D · D2, seed 0 · 16 · 32, 각 폴더에 `best_model.zip` + `best_vecnormalize.pkl`). 학습 없이 바로 평가와 분석을 재현할 수 있습니다.
+
+### 3. 명령어
+
+모든 명령은 **저장소 루트**에서 실행합니다. `project2/` 스크립트는 import 때문에 `PYTHONPATH=.`를 붙입니다.
+**적을 지운 에이전트(B · C · D · D2)를 다룰 때는 앞에 `SCOBI_EXCLUDE_OBJECTS=Enemy`를 붙입니다.** 없으면 입력 피처 수가 달라져 모델을 불러올 수 없습니다.
+
+```bash
+# (1) 재현: 원래 게임 점수 (논문 Table 1 비교, 20판, 평가 시드 84)
+python eval.py -g Pong -s 0 -r env -t 20                                           # A (적 포함)
+SCOBI_EXCLUDE_OBJECTS=Enemy python eval.py -g Pong -s 0 -r env -p external -t 20   # B (적 제거)
+
+# (2) 재현: 적을 숨기거나 멈추게 한 환경 (A·B × 3시드 × base/NoEnemy/LazyEnemy)
+PYTHONPATH=. python project2/hackatari_eval.py --episodes 20
+
+# (3) 재현: 분석
+PYTHONPATH=. python project2/correlation.py       # 적 ↔ 공 높이 상관계수
+PYTHONPATH=. python project2/plot_curves.py       # 학습곡선
+PYTHONPATH=. python project2/viper_interpret.py   # 결정트리 해석
+
+# (4) 확장: LazyEnemy 진단 (에이전트·시드·조건별 점수와 득점용 공 통계)
+PYTHONPATH=. python project2/hackatari_diag_ckpt.py --agent B --seed 16 --ckpts best \
+    --conds base Lazy LazyNoBallX LazyOld Perturb --episodes 20 --tag e2
+
+# (5) 학습 (선택, 시드당 CPU로 약 2.5~3시간)
+PYTHONPATH=. python project2/train_long.py -g Pong -s 0 -env 8 -r env                                   # A
+SCOBI_EXCLUDE_OBJECTS=Enemy PYTHONPATH=. python project2/train_long.py -g Pong -s 0 -env 8 -r env -p external   # B
+SCOBI_EXCLUDE_OBJECTS=Enemy PYTHONPATH=. python project2/train_c.py -g Pong -s 0 -env 8 -r env -p external      # C
+bash project2/run_d.sh 0 16          # D 학습 + 평가 (D2는 run_d2.sh)
+```
+
+- `run_*.sh`는 팀 PC 경로(`~/miniforge3/envs/scobots`, 로그 폴더)를 쓰므로, 다른 PC에서는 스크립트 위쪽의 `PY`와 `LOGDIR` 값을 바꿔서 실행합니다.
+- 분석 스크립트를 다시 실행하면 그림은 `project2/` 바로 아래에 생기고, 결과는 화면에 출력됩니다. 커밋된 결과물은 `project2/results/`에 분석 종류별로 정리해 두었습니다.
+
+---
+
+## 수행 내역
+
+### 직접 구동 (재현)
+
+공개 사전학습 모델을 받을 수 없어 **모든 에이전트를 처음부터 학습**했습니다 (PPO, 2,000만 스텝, 시드 0·16·32, CPU).
+
+| 항목 | 논문 | 재현 결과 |
+|---|---|---|
+| 원래 게임 점수 A / B | 17.2 ± 1.9 / 17.5 ± 1.8 | **17.70 ± 2.25 / 18.52 ± 1.27** |
+| 적 ↔ 공 높이 상관 (Pearson / Spearman / Kendall) | 0.996 / 0.995 / 0.964 | **0.994 / 0.995 / 0.962** |
+| 적을 숨기면 (NoEnemy) A / B | A 붕괴, B 유지 | **A −21.00 / B 18.85** |
+| 결정트리 (VIPER) | A가 적 위치로 분기 | A는 적 피처 16개 사용, B는 0개 |
+
+### 직접 수정한 부분
+
+| 파일 | 수정 내용 | 이유 |
+|---|---|---|
+| `scobi/core.py` | 환경변수 `SCOBI_EXCLUDE_OBJECTS`로 특정 객체(적)를 입력에서 제외 | 적을 지운 에이전트 B 학습·평가 |
+| `utils/viper.py` | CUDA가 없으면 CPU로 실행 | GPU 없는 환경 |
+| `viper_extract.py` | `device=cpu`, C·D 폴더 이름 인식 | CPU 실행, 확장 에이전트 트리 추출 |
+| `scobi/environments/ocgym.py` (실행 시 교체) | OCAtari 대신 HackAtari로 환경 생성 | NoEnemy · LazyEnemy 평가 (`project2/hackatari_eval.py`) |
+
+나머지 새 코드는 모두 `project2/`에 있습니다.
+
+### 직접 확장한 부분
+
+1. **LazyEnemy에서 교정된 B의 붕괴 발견** — 적이 실제로 멈추는 최신 HackAtari에서 B가 3시드 평균 **8.32점**으로 떨어짐 (시드 16·32만 붕괴). 논문 당시 버전에서는 17.42점으로 논문과 같음.
+2. **원인 분석**
+   - 가설 1 (적이 공 높이에 없어서): 공을 받아친 순간 적을 옮기는 개입 실험 → 아무 곳에 옮겨도 회복 → **철회**
+   - 원인: 원래 게임의 적만 못 받는 **'득점용 공'(적이 20~35 움직여야 받는 공)** 에 무너지는 시드는 24~29% 의존, 정상 시드는 3~5%
+   - 12개 에이전트(B·C·D·D2 × 3시드) 모두에서 이 습관이 있으면 무너지고(점수 하락 8.05~16.95), 없으면 버팀(0.15~3.45)
+3. **고치기 시도** — 학습 상대를 섞은 에이전트 C · D · D2를 학습. Lazy 평균 **8.32 → C 12.72 · D 14.17**로 올랐지만 미리 정한 기준에는 미달, 습관은 시드에 따라 남음.
+4. **모델 고르는 방식 비교** — 습관이 학습 2~4M 스텝에 생겨 끝까지 남아, 고르는 방식만으로는 해결되지 않음.
+
+자세한 수치와 판정은 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 있습니다.
 
 ---
 
