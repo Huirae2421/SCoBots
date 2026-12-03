@@ -25,7 +25,7 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 | 주제 | 강화학습 · 설명 가능한 강화학습(XRL) · 지름길 학습 |
 | 서베이 논문 | S. Milani, N. Topin, M. Veloso, F. Fang, "Explainable Reinforcement Learning: A Survey and Comparative Review," *ACM Computing Surveys*, 2024 ([arXiv:2202.08434](https://arxiv.org/abs/2202.08434)) |
 | 구현체 논문 | Q. Delfosse et al., "Interpretable Concept Bottlenecks to Align Reinforcement Learning Agents," *NeurIPS*, 2024 ([arXiv:2401.05821](https://arxiv.org/abs/2401.05821)) |
-| 원본 저장소 | [k4ntz/SCoBots](https://github.com/k4ntz/SCoBots) (MIT License) — 이 저장소는 그 포크입니다 |
+| 원본 저장소 | [k4ntz/SCoBots](https://github.com/k4ntz/SCoBots) (MIT License) |
 | 함께 쓴 도구 | [OCAtari](https://github.com/k4ntz/OC_Atari) (객체 추출), [HackAtari](https://github.com/k4ntz/HackAtari) (게임 변형: NoEnemy · LazyEnemy) |
 
 ---
@@ -63,11 +63,11 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 ```
 scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 ├── README.md                  # 이 문서
-├── README_SCoBots.md          # 원본 SCoBots README (보존)
+├── README_SCoBots.md          # 원본 SCoBots README
 ├── scobi/  utils/             # 원본 SCoBots 코드
-│   ├── scobi/core.py          # [수정] 환경변수로 객체 제외(적 제거용)
-│   ├── utils/viper.py         # [수정] CUDA → CPU 폴백
-│   └── viper_extract.py       # [수정] device=cpu, C·D 폴더 이름 인식
+│   ├── scobi/core.py          # 화면 객체 → 개념 변환 환경 [수정: 환경변수로 적 객체를 입력에서 제외]
+│   ├── utils/viper.py         # VIPER 결정트리 추출 알고리즘 [수정: GPU가 없으면 CPU로 실행]
+│   └── viper_extract.py       # 학습된 에이전트에서 결정트리 뽑기 [수정: CPU 실행, C·D 폴더 이름 인식]
 ├── eval.py  train.py  ...     # 원본 (평가·학습)
 ├── resources/checkpoints/     # 학습된 에이전트 (A / B / C / D, seed 0·16·32)
 ├── resources/viper_extracts/  # C·D VIPER 트리 (best 4개)
