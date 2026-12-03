@@ -120,12 +120,11 @@ pip install "ale-py==0.10.1"   # 실험에 쓴 버전으로 맞춤
 pip install --no-deps "git+https://github.com/k4ntz/HackAtari.git@8ca2bdf1cd3a9ef34834d9c77943380bcf3a7945"
 ```
 
-- stable-baselines3는 autorom 버전 문제로 `requirements.txt`에 없어서 위처럼 함께 설치합니다 (원본 README 안내).
+- stable-baselines3는 autorom 버전 문제로 `requirements.txt`에 없어서 위처럼 함께 설치합니다.
 
 ### 2. 데이터
 
-- 따로 받을 데이터셋은 없습니다. 게임 화면은 ALE(Atari Pong)에서 실행 중에 만들어지고, OCAtari가 객체 위치를 뽑습니다.
-- **학습된 모델은 저장소에 포함**되어 있습니다: `resources/checkpoints/` (A · B · C · D · D2, seed 0 · 16 · 32, 각 폴더에 `best_model.zip` + `best_vecnormalize.pkl`). 학습 없이 바로 평가와 분석을 재현할 수 있습니다.
+따로 받을 데이터셋은 없고, 학습된 모델이 저장소(`resources/checkpoints/`)에 들어 있어 학습 없이 바로 평가와 분석을 재현할 수 있습니다.
 
 ### 3. 명령어
 
