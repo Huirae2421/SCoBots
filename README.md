@@ -12,7 +12,7 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 
 논문의 교정법은 단순합니다 — **적 객체를 아예 제거**하면 에이전트는 공을 추적할 수밖에 없습니다. 본 프로젝트는 **적을 포함한 에이전트(A)** 와 **적을 제거한 에이전트(B)** 를 각각 학습해, 지름길의 존재·원인·교정 효과를 **점수 / 결정트리 / 상관분석 / 개입실험**으로 검증합니다.
 
-또한 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
+또한 확장으로는 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
 
 외부 LLM·GPU 없이 CPU만으로 로컬(WSL2)에서 실행됩니다.
 
@@ -72,21 +72,21 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 ├── resources/checkpoints/     # 학습된 에이전트 (A / B / C / D, seed 0·16·32)
 ├── resources/viper_extracts/  # C·D VIPER 트리 (best 4개)
 └── project2/                  # 본 프로젝트 구현 코드
-    ├── EXTENSION_RESULTS.md   # LazyEnemy 분석·고치기 결과 문서
+    ├── EXTENSION_RESULTS.md   # 확장 결과 문서
     ├── train_long.py          # 학습 스크립트 (train.py + 옵션 추가)
     ├── correlation.py         # 적↔공 상관계수 (base / LazyEnemy)
     ├── plot_curves.py         # 학습곡선 (A·B, A·B·C·D)
     ├── viper_interpret.py     # 결정트리 분기 피처 분석 (A·B, C·D)
     ├── hackatari_eval*.py     # LazyEnemy 평가
-    ├── hackatari_diag_ckpt*.py  # LazyEnemy 진단 평가와 판정
-    ├── train_c.py  train_d.py  train_d2.py  run_*.sh  # C·D·D2 학습·평가
+    ├── hackatari_diag_ckpt*.py  # 확장 진단 평가와 판정
+    ├── train_c.py  train_d.py  train_d2.py  run_*.sh  # 확장 에이전트 학습·평가
     ├── select_ckpt.py  select_habit.py               # 모델 고르는 방식 비교
     ├── record_gif.py          # 실제 플레이 GIF 녹화
     └── results/               # 결과물 (분석 종류별)
         ├── curves/            # 학습곡선 그림·출력
         ├── correlation/       # 상관계수 그림·출력
         ├── viper/             # VIPER 분석 출력 (A·B, C·D)
-        ├── hackatari/         # LazyEnemy 평가, 진단 원자료(diag_ckpt/)
+        ├── hackatari/         # LazyEnemy 평가, 확장 원자료(diag_ckpt/)
         └── videos/            # 플레이 영상 GIF
 ```
 
@@ -145,7 +145,7 @@ PYTHONPATH=. python project2/correlation.py       # 적 ↔ 공 높이 상관계
 PYTHONPATH=. python project2/plot_curves.py       # 학습곡선
 PYTHONPATH=. python project2/viper_interpret.py   # 결정트리 해석
 
-# (4) LazyEnemy 진단 (에이전트·시드·조건별 점수와 득점용 공 통계)
+# (4) 확장: LazyEnemy 진단 (에이전트·시드·조건별 점수와 득점용 공 통계)
 PYTHONPATH=. python project2/hackatari_diag_ckpt.py --agent B --seed 16 --ckpts best \
     --conds base Lazy LazyNoBallX LazyOld Perturb --episodes 20 --tag e2
 
@@ -182,7 +182,7 @@ bash project2/run_d.sh 0 16          # D 학습 + 평가 (D2는 run_d2.sh)
 |---|---|---|
 | `scobi/core.py` | 환경변수 `SCOBI_EXCLUDE_OBJECTS`로 특정 객체(적)를 입력에서 제외 | 적을 지운 에이전트 B 학습·평가 |
 | `utils/viper.py` | CUDA가 없으면 CPU로 실행 | GPU 없는 환경 |
-| `viper_extract.py` | `device=cpu`, C·D 폴더 이름 인식 | CPU 실행, C·D 트리 추출 |
+| `viper_extract.py` | `device=cpu`, C·D 폴더 이름 인식 | CPU 실행, 확장 에이전트 트리 추출 |
 
 NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` 스크립트가 실행할 때만 환경 생성 함수(`scobi.environments.ocgym.make`)를 HackAtari로 바꿔 끼우는 방식으로 했습니다.
 
@@ -190,14 +190,14 @@ NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` �
 
 | 구분 | 파일 | 하는 일 |
 |---|---|---|
-| 학습 | `train_long.py` | 원본 `train.py`에 학습 길이·평가 주기·체크포인트 저장 옵션 추가 |
-| 분석 | `correlation.py` | 적 ↔ 공 높이 상관계수 (원래 게임 / LazyEnemy) |
+| 재현 · 학습 | `train_long.py` | 원본 `train.py`에 학습 길이·평가 주기·체크포인트 저장 옵션 추가 |
+| 재현 · 분석 | `correlation.py` | 적 ↔ 공 높이 상관계수 (원래 게임 / LazyEnemy) |
 | | `plot_curves.py` | 학습곡선 (A·B, A·B·C·D) |
 | | `viper_interpret.py` | 결정트리가 무엇을 보고 판단하는지 (피처 중요도, 판단 경로) |
 | | `hackatari_eval.py` | 원래 게임 · NoEnemy · LazyEnemy 평가 (논문 Fig. 3 방식) |
 | | `hackatari_eval_oldlazy.py` | 논문 당시 버전 LazyEnemy(@688e27c)로 다시 평가 |
-| 진단 | `hackatari_diag_ckpt.py`, `..._analyze.py` | 저장 모델별·상대별 평가, 득점용 공 통계, 적 위치 개입 실험 |
-| 고치기 | `train_c.py`, `train_d.py`, `train_d2.py` | 판마다 학습 상대를 바꾸는 환경 (흔들림 · 늦게 따라감 · 무작위로 멈추는 적(새로 만듦)) |
+| 확장 · 진단 | `hackatari_diag_ckpt.py`, `..._analyze.py` | 저장 모델별·상대별 평가, 득점용 공 통계, 적 위치 개입 실험 |
+| 확장 · 고치기 | `train_c.py`, `train_d.py`, `train_d2.py` | 판마다 학습 상대를 바꾸는 환경 (흔들림 · 늦게 따라감 · 무작위로 멈추는 적(새로 만듦)) |
 | | `select_ckpt.py`, `select_habit.py` | 모델 고르는 방식 비교 (습관 진단으로 고르기 포함) |
 | 시각 자료 | `record_gif.py` | 학습된 에이전트의 실제 플레이를 GIF로 녹화 |
 | 실행 묶음 | `run_*.sh` | 학습 → 평가 → 판정을 한 번에 실행 |
