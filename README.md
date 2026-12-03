@@ -14,7 +14,7 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 
 확장으로, 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
 
-외부 LLM·GPU 없이 **CPU만으로 로컬(WSL2)에서 독립 실행**됩니다.
+외부 LLM·GPU 없이 CPU만으로 로컬(WSL2)에서 실행됩니다.
 
 ---
 
@@ -50,10 +50,10 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 | Language | Python 3.8 |
 | 강화학습 | Stable-Baselines3 2.0.0 (PPO, MLP 2×64) |
 | 객체 탐지 | OCAtari |
-| 환경 | gymnasium 0.28.1, ale-py 0.8.1 (ALE/Pong-v5) ※ 모델 학습 PC는 ale-py 0.10.1 |
+| 환경 | gymnasium 0.28.1, ale-py 0.10.1 (ALE/Pong-v5) |
 | 트리 증류 | VIPER (scikit-learn DecisionTree) |
 | 분석·시각화 | SciPy(상관), matplotlib(차트) |
-| 실행 환경 | **CPU 전용** (WSL2 / Ubuntu) |
+| 실행 환경 | WSL2 (Ubuntu) |
 | 기반 코드 | k4ntz/SCoBots (MIT License) — 포크 후 수정 |
 
 ---
@@ -90,7 +90,6 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
         └── videos/            # 플레이 영상 GIF
 ```
 
-> 원본 파일 3곳을 수정했으며(위 `[수정]`), 나머지 새 파일은 모두 `project2/`에 모았습니다.
 
 ---
 
@@ -103,7 +102,7 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 | OS | Windows + WSL2 (Ubuntu) — 다른 Linux도 가능 |
 | Python | 3.8 (conda) |
 | 주요 패키지 | gymnasium 0.28.1 · stable-baselines3 2.0.0 · ocatari 2.0.0 · torch (CPU) |
-| ale-py | 0.8.1 (설치 기본값) — 모델 학습과 HackAtari 평가는 **0.10.1**에서 검증 |
+| ale-py | 0.10.1 (실험에 쓴 버전, 아래 설치 명령으로 맞춤) |
 | GPU | 필요 없음 (CPU만 사용) |
 
 ```bash
@@ -115,6 +114,7 @@ cd SCoBots
 conda create -n scobots python=3.8 -y
 conda activate scobots
 pip install -r requirements.txt "stable-baselines3[extras]==2.0.0"
+pip install "ale-py==0.10.1"   # 실험에 쓴 버전으로 맞춤
 
 # HackAtari (NoEnemy · LazyEnemy 평가용). pip 릴리스에는 hidden_enemy가 없어 커밋을 고정해 설치
 pip install --no-deps "git+https://github.com/k4ntz/HackAtari.git@8ca2bdf1cd3a9ef34834d9c77943380bcf3a7945"
