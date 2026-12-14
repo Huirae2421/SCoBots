@@ -12,7 +12,7 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 
 논문의 교정법은 단순합니다 — **적 객체를 아예 제거**하면 에이전트는 공을 추적할 수밖에 없습니다. 본 프로젝트는 **적을 포함한 에이전트(A)** 와 **적을 제거한 에이전트(B)** 를 각각 학습해, 지름길의 존재·원인·교정 효과를 **점수 / 결정트리 / 상관분석 / 개입실험**으로 검증합니다.
 
-또한 확장으로는 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
+또한 확장으로는 적을 제거한 B가 **공이 내 쪽으로 올 때 멈추는 적(LazyEnemy, HackAtari)** 에서도 점수가 떨어지는 원인을 분석하고, 학습 상대를 섞은 에이전트(C·D·D2)로 고치기를 시도했습니다. 추가 확장에서는 무너지는 에이전트의 습관이 **공을 패들 아래쪽 끝으로 받아치는 '끝 치기'** 임을 행동 지표로 찾고, 그 공을 직접 막는 개입 실험과 그 공이 쉬운 득점이 되지 않게 한 학습 상대(에이전트 E)로 확인했습니다. 결과는 [`project2/EXTENSION_RESULTS.md`](project2/EXTENSION_RESULTS.md)에 정리했습니다.
 
 외부 LLM·GPU 없이 CPU만으로 로컬(WSL2)에서 실행됩니다.
 
@@ -40,6 +40,7 @@ Pong에서 내장 상대(적) AI는 공을 따라다니기 때문에, **적 패�
 - **학습 시각화**: 3시드 학습곡선·비교표를 그래프로 출력
 - **LazyEnemy 평가**: 학습에 없던 상대(HackAtari LazyEnemy)에서 A·B 점수 측정, B가 떨어지는 원인 분석
 - **고치기 시도**: 학습 상대를 섞은 에이전트 C·D·D2 학습과 판정, 모델 고르는 방식 비교 → [결과 문서](project2/EXTENSION_RESULTS.md)
+- **추가 확장**: 습관 유무에 따른 행동 비교로 '끝 치기' 발견 → 끝 치기 공 막기(개입) → 끝 치기를 겨냥한 학습 상대로 에이전트 E 학습 → [결과 문서 10절](project2/EXTENSION_RESULTS.md)
 
 ---
 
@@ -69,7 +70,7 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
 │   ├── utils/viper.py         # VIPER 결정트리 추출 알고리즘 [수정: GPU가 없으면 CPU로 실행]
 │   └── viper_extract.py       # 학습된 에이전트에서 결정트리 뽑기 [수정: CPU 실행, C·D 폴더 이름 인식]
 ├── eval.py  train.py  ...     # 원본 (평가·학습)
-├── resources/checkpoints/     # 학습된 에이전트 (A / B / C / D, seed 0·16·32)
+├── resources/checkpoints/     # 학습된 에이전트 (A / B / C / D / E, seed 0·16·32)
 ├── resources/viper_extracts/  # C·D VIPER 트리 (best 4개)
 └── project2/                  # 본 프로젝트 구현 코드
     ├── EXTENSION_RESULTS.md   # 확장 결과 문서
@@ -80,13 +81,16 @@ scobots/                       # k4ntz/SCoBots 포크 (MIT License)
     ├── hackatari_eval*.py     # LazyEnemy 평가
     ├── hackatari_diag_ckpt*.py  # 확장 진단 평가와 판정
     ├── train_c.py  train_d.py  train_d2.py  run_*.sh  # 확장 에이전트 학습·평가
+    ├── hackatari_block.py  run_block.sh              # 추가 확장: 받아친 위치 기록, 끝 치기 공 막기
+    ├── habit_analysis.py  plot_habit.py              # 추가 확장: 분석 표, 보고서 그림
+    ├── train_e.py  run_e.sh  e12_judge.py            # 추가 확장: 에이전트 E 학습·평가·판정
     ├── select_ckpt.py  select_habit.py               # 모델 고르는 방식 비교
     ├── record_gif.py          # 실제 플레이 GIF 녹화
     └── results/               # 결과물 (분석 종류별)
         ├── curves/            # 학습곡선 그림·출력
         ├── correlation/       # 상관계수 그림·출력
         ├── viper/             # VIPER 분석 출력 (A·B, C·D)
-        ├── hackatari/         # LazyEnemy 평가, 확장 원자료(diag_ckpt/)
+        ├── hackatari/         # LazyEnemy 평가, 확장 원자료(diag_ckpt/), 추가 확장(habit/: 원자료·요약·그림)
         └── videos/            # 플레이 영상 GIF
 ```
 
@@ -130,14 +134,14 @@ pip install --no-deps "git+https://github.com/k4ntz/HackAtari.git@8ca2bdf1cd3a9e
 
 | 폴더 | 내용 |
 |---|---|
-| `resources/checkpoints/` | A · B · C · D 에이전트, 시드 0 · 16 · 32 (폴더마다 `best_model.zip` + `best_vecnormalize.pkl`) |
+| `resources/checkpoints/` | A · B · C · D · E 에이전트, 시드 0 · 16 · 32 (폴더마다 `best_model.zip` + `best_vecnormalize.pkl`) |
 | `resources/viper_extracts/` | C · D 에이전트에서 뽑은 결정트리 |
 | `project2/results/` | 이미 실행해 둔 분석 결과 (그림 · 표 · 원자료) |
 
 ### 3. 명령어
 
 모든 명령은 **저장소 루트**에서 실행합니다. `project2/` 스크립트는 import 때문에 `PYTHONPATH=.`를 붙입니다.
-**적을 지운 에이전트(B · C · D · D2)를 다룰 때는 앞에 `SCOBI_EXCLUDE_OBJECTS=Enemy`를 붙입니다.** 없으면 입력 피처 수가 달라져 모델을 불러올 수 없습니다.
+**적을 지운 에이전트(B · C · D · D2 · E)를 다룰 때는 앞에 `SCOBI_EXCLUDE_OBJECTS=Enemy`를 붙입니다.** 없으면 입력 피처 수가 달라져 모델을 불러올 수 없습니다.
 
 ```bash
 # (1) 재현: 원래 게임 점수 (논문 Table 1 비교, 20판, 평가 시드 84)
@@ -156,11 +160,18 @@ PYTHONPATH=. python project2/viper_interpret.py   # 결정트리 해석
 PYTHONPATH=. python project2/hackatari_diag_ckpt.py --agent B --seed 16 --ckpts best \
     --conds base Lazy LazyNoBallX LazyOld Perturb --episodes 20 --tag e2
 
-# (5) 학습 (선택, 시드당 CPU로 약 2.5~3시간)
+# (5) 추가 확장: 끝 치기 분석 · 막기 시험 (학습 없음, 원자료는 커밋되어 있어 표·그림만 다시 만들 수도 있음)
+bash project2/run_block.sh                        # 받아친 위치 기록 + 끝 치기 공 막기 (best 12개)
+python project2/habit_analysis.py                 # 표 → project2/results/hackatari/habit/habit_summary.md
+python project2/plot_habit.py                     # 보고서 그림 → project2/results/hackatari/habit/figs/
+PYTHONPATH=. python project2/hackatari_diag_ckpt.py --agent E --seed 0 --ckpts best --conds base Lazy --episodes 20 --tag e12
+
+# (6) 학습 (선택, 시드당 CPU로 약 2.5~3시간)
 PYTHONPATH=. python project2/train_long.py -g Pong -s 0 -env 8 -r env                                   # A
 SCOBI_EXCLUDE_OBJECTS=Enemy PYTHONPATH=. python project2/train_long.py -g Pong -s 0 -env 8 -r env -p external   # B
 SCOBI_EXCLUDE_OBJECTS=Enemy PYTHONPATH=. python project2/train_c.py -g Pong -s 0 -env 8 -r env -p external      # C
 bash project2/run_d.sh 0 16          # D 학습 + 평가 (D2는 run_d2.sh)
+bash project2/run_e.sh               # E 학습 + 평가 + 판정 (시드 0 → 16 → 32)
 ```
 
 - `run_*.sh`는 팀 PC 경로(`~/miniforge3/envs/scobots`, 로그 폴더)를 쓰므로, 다른 PC에서는 스크립트 위쪽의 `PY`와 `LOGDIR` 값을 바꿔서 실행합니다.
@@ -206,6 +217,9 @@ NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` �
 | 확장 · 진단 | `hackatari_diag_ckpt.py`, `..._analyze.py` | 저장 모델별·상대별 평가, 득점용 공 통계, 적 위치 개입 실험 |
 | 확장 · 고치기 | `train_c.py`, `train_d.py`, `train_d2.py` | 판마다 학습 상대를 바꾸는 환경 (흔들림 · 늦게 따라감 · 무작위로 멈추는 적(새로 만듦)) |
 | | `select_ckpt.py`, `select_habit.py` | 모델 고르는 방식 비교 (습관 진단으로 고르기 포함) |
+| 추가 확장 | `hackatari_block.py`, `run_block.sh` | 받아친 위치(오프셋)를 공마다 기록, 끝 치기 공 막기와 무작위 막기 대조군 |
+| | `habit_analysis.py`, `plot_habit.py` | 습관 유무별 행동 지표 비교, 막기 판정, 학습 중 끝 치기 비율, 보고서 그림 |
+| | `train_e.py`, `run_e.sh`, `e12_judge.py` | 끝 치기 공을 확률 0.7로 받아내는 상대로 E 학습, 평가와 판정 |
 | 시각 자료 | `record_gif.py` | 학습된 에이전트의 실제 플레이를 GIF로 녹화 |
 | 실행 묶음 | `run_*.sh` | 학습 → 평가 → 판정을 한 번에 실행 |
 
@@ -218,6 +232,9 @@ NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` �
    - 12개 에이전트(B·C·D·D2 × 3시드) 모두에서 이 습관이 있으면 무너지고(점수 하락 8.05\~16.95), 없으면 버팀(0.15\~3.45)
 3. **고치기 시도** — 학습 상대를 섞은 에이전트 C · D · D2를 학습. Lazy 평균 **8.32 → C 12.72 · D 14.17**로 올랐지만 미리 정한 기준에는 미달, 습관은 시드에 따라 남음.
 4. **모델 고르는 방식 비교** — 습관이 학습 2\~4M 스텝에 생겨 끝까지 남아, 고르는 방식만으로는 해결되지 않음.
+5. **습관의 정체 찾기 (추가 확장)** — 습관 유무로 나눈 12개 에이전트의 행동 지표 8개를 비교하니 **받아친 위치만 두 무리를 나눔**. 습관 있는 7개는 공의 36\~56%를 패들 아래쪽 끝으로 받아침('끝 치기'), 없는 5개는 3\~9%. 끝 치기는 습관이 생기는 2\~4M에 함께 생기고, base 적은 끝 치기 공을 10\~12%만 받아냄(나머지 공 75\~84%).
+6. **끝 치기 공 막기 (개입 실험)** — 끝 치기 공을 적이 반드시 받게 하자 습관 7개는 14.70\~23.45점 하락, 7개 중 6개가 같은 수를 무작위로 막을 때보다 3점 이상 더 떨어짐. 습관 없는 5개는 1.10\~1.55점 하락.
+7. **에이전트 E** — 끝 치기 공을 확률 0.7로 받아내는 상대로 학습(나머지 공과 비슷하게만 받도록). **세 시드 모두 습관이 생기지 않았고 LazyEnemy 평균 17.23점**(B 8.32 · C 12.72 · D 14.17 · D2 10.40). 대신 base 평균 17.72점으로 습관 모델(19.01점)보다 약 1.3점 낮음.
 
 ### 실험을 믿을 수 있게 한 장치
 
@@ -225,6 +242,7 @@ NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` �
 - **대조군**: 적을 공 높이로 옮기는 조건과 무작위로 옮기는 조건을 함께 비교
 - **평가 시드를 바꿔 재확인**: C의 개선은 평가 시드 84 · 85 · 86 모두에서 확인
 - **미리 예측 후 검증**: D 시드 32의 붕괴를 득점용 공 지표로 결과 전에 예측하고 맞힘
+- **추가 확장도 같은 방식**: 막기 시험 판정 기준과 E의 성공 기준을 실행 전에 기록. 막기 시험에는 같은 수의 공을 무작위로 막는 대조군을 두고, 습관 없는 모델에 50%를 막는 조건으로 대조군 자체도 다시 확인
 
 ### 실제 플레이 영상
 
@@ -248,6 +266,6 @@ NoEnemy · LazyEnemy 평가는 원본 파일을 고치지 않고, `project2/` �
 
 | 역할 | 이름 | 학번 | 담당 |
 |---|---|---|---|
-| 팀장 | 김희래 | 20211873 | A·B 에이전트 재현 학습, LazyEnemy 평가·개입 실험, 확장(C·D·D2 학습과 원인 분석) |
+| 팀장 | 김희래 | 20211873 | A·B 에이전트 재현 학습, LazyEnemy 평가·개입 실험, 확장(C·D·D2 학습과 원인 분석), 추가 확장(끝 치기 분석·막기 시험·E 학습) |
 | 팀원 | 이호민 | 20222040 | VIPER 결정트리 분석 (`viper_interpret.py`, A·B 비교와 C·D 비교) |
 | 팀원 | 전도현 | 20231993 | 적-공 상관계수·학습곡선 분석 (`correlation.py`, `plot_curves.py`, A·B와 C·D) |
