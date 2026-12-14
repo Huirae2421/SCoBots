@@ -47,6 +47,8 @@ AGENTS = {
     "D": dict(ckpt="Pong_seed{s}_reward-env_oc_pruned-external_D-freeze", focus="pruned_pong.yaml", exclude=True),
     # D2 = D와 같은 상대, 비율만 base 1/2 · Freeze 1/4 · Perturb 1/8 · LazyOld 1/8 (project2/train_d2.py)
     "D2": dict(ckpt="Pong_seed{s}_reward-env_oc_pruned-external_D2-freeze", focus="pruned_pong.yaml", exclude=True),
+    # E = B + 끝으로 친 공을 확률 0.7로 받아내는 상대 (project2/train_e.py)
+    "E": dict(ckpt="Pong_seed{s}_reward-env_oc_pruned-external_E-edge", focus="pruned_pong.yaml", exclude=True),
 }
 
 
